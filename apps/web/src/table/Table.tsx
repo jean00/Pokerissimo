@@ -11,12 +11,14 @@ export function Table({ snapshot, count }: { snapshot: TableSnapshot | null; cou
         <span role="img" aria-label="Spades, hearts, diamonds, clubs" className="text-xl">
           ♠ <span className="text-rose-200">♥ ♦</span> ♣
         </span>
-        <p className="font-serif text-xl">Waiting room</p>
-        <p className="mt-1 text-sm">Hands not yet available</p>
+        <p className="font-serif text-xl">{snapshot?.phase ?? "Connecting"}</p>
+        <p className="mt-1 text-sm">{snapshot?.actingSeat != null
+          ? `Seat ${snapshot.actingSeat + 1} to act` : "Pokerissimo"}</p>
       </div>
       <ol aria-label="Table seats">
         {Array.from({ length: count }, (_, index) => <Seat key={index} index={index} count={count}
-          name={players.get(index)?.name} stack={players.get(index)?.stack} viewer={snapshot?.viewerSeat === index} />)}
+          name={players.get(index)?.name} stack={players.get(index)?.stack} viewer={snapshot?.viewerSeat === index}
+          status={players.get(index)?.status} acting={snapshot?.actingSeat === index} />)}
       </ol>
     </div>
   </div>;

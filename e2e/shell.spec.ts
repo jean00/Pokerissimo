@@ -12,7 +12,7 @@ test("keyboard opens a local Italian waiting table", async ({ page }) => {
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("button")).toBeFocused();
+  await expect(page.getByRole("button", { name: "Open table" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByText(/House rules not configured/)).toBeVisible();
   await expect(page.getByRole("status")).toContainText("6 of 6 seated");
@@ -25,14 +25,16 @@ test("two guests share a table and see different seats", async ({ page, context 
     await guest.goto("/");
     await guest.getByRole("combobox", { name: "Mode" }).selectOption("multiplayer");
     await guest.getByRole("combobox", { name: "Seats" }).selectOption("2");
-    await guest.getByRole("button").click();
+    await guest.getByRole("button", { name: "Open table" }).click();
     await expect(guest.getByRole("status")).toContainText(guest === page ? "1 of 2" : "2 of 2");
   }
   await expect(page.getByRole("status")).toContainText("2 of 2");
   await expect(page.getByRole("listitem").first()).toContainText("You");
   await expect(other.getByRole("listitem").last()).toContainText("You");
-  await other.close();
+  await other.getByRole("button", { name: "Leave seat" }).click();
   await expect(page.getByRole("status")).toContainText("1 of 2");
+  await other.close();
+  await page.getByRole("button", { name: "Leave seat" }).click();
 });
 
 test("seats remain stable, separate and within the table across viewport changes", async ({ page }) => {
@@ -40,7 +42,7 @@ test("seats remain stable, separate and within the table across viewport changes
   await page.goto("/");
   for (const size of [2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     await page.getByRole("combobox", { name: "Seats" }).selectOption(String(size));
-    await page.getByRole("button").click();
+    await page.getByRole("button", { name: "Open table" }).click();
     const seats = page.getByRole("list", { name: "Table seats" }).getByRole("listitem");
     await expect(seats).toHaveCount(size);
     for (const width of [320, 608, 1280]) {
@@ -58,7 +60,58 @@ test("seats remain stable, separate and within the table across viewport changes
               || a.bottom <= b.top || b.bottom <= a.top);
         }) && document.documentElement.scrollWidth <= innerWidth;
       });
+
       expect(result, `${size} seats at ${width}px`).toBe(true);
     }
   }
+});
+
+test("local bots finish a heads-up hand and host can change speed and blinds", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Seats" }).selectOption("2");
+  await page.getByRole("button", { name: "Open table" }).click();
+  await page.getByText("Host settings").click();
+  await page.getByLabel("Turn seconds").fill("45");
+  await page.getByLabel("Big blind").fill("20");
+  await page.getByRole("button", { name: "Apply settings" }).click();
+  await expect(page.getByText(/Blinds 5\/20/)).toBeVisible();
+  await page.getByRole("button", { name: "Deal hand" }).click();
+  await expect(page.getByText("Your cards", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "All in" }).click();
+  await expect(page.getByText(/Pot 1:/)).toBeVisible({ timeout: 8000 });
+});
+
+test("multiplayer resumes after a lost deal receipt without dealing twice", async ({ page, context }) => {
+  let interrupted = false;
+  let connections = 0;
+  await page.routeWebSocket("**/ws", socket => {
+    connections++;
+    const backend = socket.connectToServer();
+    const first = connections === 1;
+    backend.onMessage(async data => {
+      if (first && interrupted) return;
+      if (first && JSON.parse(data.toString()).type === "receipt") {
+        interrupted = true;
+        await backend.close();
+        await socket.close();
+      } else socket.send(data);
+    });
+  });
+  const other = await context.newPage();
+  for (const guest of [page, other]) {
+    await guest.goto("/");
+    await guest.getByRole("combobox", { name: "Mode" }).selectOption("multiplayer");
+    await guest.getByRole("combobox", { name: "Seats" }).selectOption("3");
+    await guest.getByRole("button", { name: "Open table" }).click();
+    await expect(guest.getByRole("status")).toContainText(guest === page ? "1 of 3" : "2 of 3");
+  }
+  await page.getByRole("button", { name: "Deal hand" }).click();
+  await expect(page.getByText("Seat 1 · Host")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Call 5" })).toBeVisible();
+  expect(connections).toBe(2);
+  await page.getByRole("button", { name: "Call 5" }).click();
+  await expect(other.getByRole("button", { name: "Check" })).toBeVisible();
+  await expect(other.getByRole("status")).toContainText("Pot 20");
+  await page.getByRole("button", { name: "Leave seat" }).click();
+  await other.getByRole("button", { name: "Leave seat" }).click();
 });

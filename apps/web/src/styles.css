@@ -8,6 +8,13 @@ select, button { display: block; width: 100%; padding: .75rem; border-radius: .6
 select { margin-top: .35rem; background: #192931; border: 1px solid #799198; }
 button { background: #f4cf88; color: #142128; font-weight: 750; cursor: pointer; }
 button:hover { background: #ffe3ac; }
+.controls form { display: flex; gap: .7rem; align-items: end; flex-wrap: wrap; }
+.controls button { width: auto; }
+.controls button:disabled { background: #96a5ac; cursor: not-allowed; }
+.controls input[type=number] { display: block; width: 8rem; background: #192931; border: 1px solid #799198; padding: .7rem; border-radius: .6rem; }
+.controls input[type=checkbox] { width: 1.5rem; height: 1.5rem; vertical-align: middle; }
+.controls summary { cursor: pointer; padding-block: .5rem; }
+.face { display: inline-block; background: #fff9ed; color: #172133; border-radius: .35rem; padding: .4rem; margin: .2rem; font-weight: bold; }
 :focus-visible { outline: 3px solid #7fefff; outline-offset: 4px; }
 .arena { container-type: inline-size; margin-block: 1.75rem; }
 .felt {
