@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true, "composite": false, "types": ["node"], "lib": ["ES2023", "DOM"],
+    "rewriteRelativeImportExtensions": false, "allowImportingTsExtensions": true
+  },
+  "include": ["*.config.ts", "apps/web/vite.config.ts", "e2e", "packages/*/test", "apps/*/test"],
+  "references": [
+    { "path": "packages/engine" }, { "path": "packages/protocol" },
+    { "path": "apps/server" }, { "path": "apps/web" }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "pokerissimo",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "npm run build:shared && vitest run",
+    "build:shared": "tsc -b packages/protocol",
+    "dev": "npm run build:shared && concurrently -k \"tsc -b packages/protocol --watch\" \"npm run dev -w apps/server\" \"npm run dev -w apps/web\"",
+    "build": "npm run build:shared && npm run build -w apps/server && npm run build -w apps/web",
+    "typecheck": "tsc -b",
+    "test:e2e": "playwright test",
+    "test:engine": "vitest run packages/engine --coverage --coverage.include=packages/engine/src/**/*.ts --coverage.thresholds.100"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "workspaces": [
+    "packages/engine",
+    "packages/protocol",
+    "apps/web",
+    "apps/server"
+  ],
+  "private": true,
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "concurrently": "^10.1.0",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}
