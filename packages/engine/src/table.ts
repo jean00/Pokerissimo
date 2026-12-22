@@ -45,7 +45,7 @@ export const TableSnapshot = z.strictObject({
   if (!terminal && s.revealed.length) return false;
   if (config.variant === "italiana") {
     return config.rules !== null && !board.length && !(phase in streets)
-      && s.seats.filter(p => p.status !== "waiting").length * 5 <= (15 - config.rules.lowestRank) * 4;
+      && s.seats.filter(p => p.cardCount > 0).length * 5 <= (15 - config.rules.lowestRank) * 4;
   }
   if (terminal) return [0, 3, 4, 5].includes(board.length);
   if (phase === "beforeDraw" || phase === "draw" || phase === "afterDraw") return false;
