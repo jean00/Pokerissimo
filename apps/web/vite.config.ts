@@ -15,7 +15,8 @@ export default defineConfig({
       "Referrer-Policy": "no-referrer",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       // Allow only the inline React Refresh preamble emitted by the locked plugin.
-      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='; connect-src 'self' ws://localhost:5173; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+      "Content-Security-Policy":
+        "default-src 'self'; img-src 'self' https://deckofcardsapi.com/static/img/; script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='; connect-src 'self' ws://localhost:5173; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
     },
   },
 });

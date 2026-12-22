@@ -23,13 +23,16 @@ export class LocalCpuClient implements TableClient {
     this.#events = events;
     const session = new TableSession(config, cryptoRng(globalThis.crypto));
     this.#session = session;
-    this.#players = Array.from({ length: config.maxPlayers }, () => session.join());
+    this.#players = Array.from({ length: config.maxPlayers }, () =>
+      session.join(),
+    );
     this.#render();
   }
 
   /** Run the human's move through the same authority as every bot move. */
   send(command: Command) {
-    if (!this.#session) return this.#events?.error("Open a table first.");
+    if (!this.#session)
+      return this.#events?.error("Apri un tavolo prima di giocare.");
     const error = this.#session.command(this.#players[0]!, command);
     if (error) return this.#events!.error(explain(error));
     this.#render();
@@ -44,17 +47,21 @@ export class LocalCpuClient implements TableClient {
     if (view.deadline === null) return;
     const turn = view.snapshot.actingSeat;
     const bot = turn !== null && turn !== 0;
-    this.#timer = window.setTimeout(() => {
-      if (bot && Date.now() < view.deadline!) {
-        const player = this.#players[turn]!;
-        const choose = this.#bots[(turn - 1) % this.#bots.length]!;
-        const action = choose(session.view(player));
-        const error = session.command(player, { type: "action", action });
-        if (error === "stale_revision") session.expire();
-        else if (error) return this.#events!.error(`CPU ${turn + 1}: ${explain(error)}`);
-      } else session.expire();
-      this.#render();
-    }, bot ? 500 : Math.max(0, view.deadline - Date.now()));
+    this.#timer = window.setTimeout(
+      () => {
+        if (bot && Date.now() < view.deadline!) {
+          const player = this.#players[turn]!;
+          const choose = this.#bots[(turn - 1) % this.#bots.length]!;
+          const action = choose(session.view(player));
+          const error = session.command(player, { type: "action", action });
+          if (error === "stale_revision") session.expire();
+          else if (error)
+            return this.#events!.error(`CPU ${turn + 1}: ${explain(error)}`);
+        } else session.expire();
+        this.#render();
+      },
+      bot ? 500 : Math.max(0, view.deadline - Date.now()),
+    );
   }
 
   /** Cancel pending CPU moves on table changes. */

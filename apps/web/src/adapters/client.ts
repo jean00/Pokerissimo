@@ -14,13 +14,27 @@ export interface TableClient {
 
 /** Translate protocol codes without displaying untrusted server text. */
 export function explain(code: ErrorCode) {
-  const messages: Partial<Record<ErrorCode, string>> = {
-    not_enough_players: "Two funded, connected players are required.",
-    stale_revision: "The table changed. Review the new state and try again.",
-    session_expired: "Seat reservation expired. Open the table to join again.",
-    illegal_bet: "Illegal bet. Check your stack, the price and minimum raise.",
-    invalid_settings: "Check the stakes and turn time. The big blind must exceed the small blind.",
-    not_host: "Only the host can do that.",
+  const messages: Record<ErrorCode, string> = {
+    not_enough_players: "Servono due giocatori connessi con fiche disponibili.",
+    stale_revision: "Il tavolo è cambiato. Controlla la situazione e riprova.",
+    session_expired: "Prenotazione scaduta. Riapri il tavolo per rientrare.",
+    illegal_bet: "Puntata non valida. Verifica lo stack e il rilancio minimo.",
+    invalid_settings:
+      "Controlla i valori: il buio grande deve superare quello piccolo.",
+    not_host: "Questa azione è riservata all’host.",
+    invalid_message: "Richiesta non valida.",
+    already_joined: "Hai già effettuato l’accesso.",
+    table_full: "Non ci sono posti liberi.",
+    not_seated: "Prendi posto prima di giocare.",
+    invalid_sequence: "Sequenza non valida. Riapri il tavolo.",
+    already_seated: "Hai già un posto.",
+    invalid_action: "Azione non valida.",
+    unknown_seat: "Posto non disponibile.",
+    wrong_phase: "Azione non disponibile in questa fase.",
+    not_your_turn: "Non è il tuo turno.",
+    invalid_deal: "Impossibile distribuire le carte con questo mazzo.",
+    illegal_draw: "Controlla il numero di carte da cambiare.",
+    chip_overflow: "Limite delle fiche superato.",
   };
-  return messages[code] ?? `Table request rejected: ${code.replaceAll("_", " ")}.`;
+  return messages[code];
 }
