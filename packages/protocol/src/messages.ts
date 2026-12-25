@@ -5,6 +5,7 @@ const v = z.literal(1);
 const token = z.uuid();
 const sequence = z.int().nonnegative();
 const seat = z.int().min(0).max(9);
+const turnSeconds = z.union([z.literal(0), z.int().min(5).max(120)]);
 export const Command = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("start"),
@@ -13,12 +14,13 @@ export const Command = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("action"), action: Action }),
   z.strictObject({
     type: z.literal("settings"),
-    seconds: z.int().min(5).max(120),
+    seconds: turnSeconds,
     smallBlind: Chips.positive().max(999),
     bigBlind: Chips.positive().max(1000),
   }),
   z.strictObject({ type: z.literal("takeSeat") }),
   z.strictObject({ type: z.literal("leaveSeat") }),
+  z.strictObject({ type: z.literal("away"), away: z.boolean() }),
   z.strictObject({ type: z.literal("rebuy") }),
 ]);
 export type Command = z.infer<typeof Command>;
@@ -68,7 +70,7 @@ export type ErrorCode = z.infer<typeof ErrorCode>;
 export const View = z.strictObject({
   snapshot: TableSnapshot,
   host: seat.nullable(),
-  seconds: sequence,
+  seconds: turnSeconds,
   deadline: sequence.nullable(),
   winnerSeat: seat.nullable(),
   pendingRebuys: z.array(seat).max(10),

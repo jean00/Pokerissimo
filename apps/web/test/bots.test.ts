@@ -13,6 +13,7 @@ test("suspended local CPU resumes through the timeout policy and cancels on clos
   const error = vi.fn();
   try {
     client.connect(lobbyConfig("cpu", "holdem", 2), { update, error });
+    client.send({ type: "settings", smallBlind: 5, bigBlind: 10, seconds: 30 });
     client.send({ type: "start" });
     client.send({ type: "action", action: { type: "call" } });
     vi.setSystemTime(Date.now() + 31_000);

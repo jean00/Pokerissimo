@@ -47,7 +47,7 @@ export function cardName(card: Card) {
 }
 
 /** Lock artwork at deal time; decoding a slow image must not change a visible card. */
-function Face({ card }: { card: Card }) {
+function Face({ card, mark }: FaceProps) {
   const fourColor = useUI((s) => s.prefs.fourColor);
   const url = cardUrl(card);
   const [remote, setRemote] = useState(() => ready.has(url));
@@ -57,7 +57,15 @@ function Face({ card }: { card: Card }) {
     <span
       className={`playing-card ${card.suit}${fourColor ? " four" : ""}`}
       role="img"
-      aria-label={cardName(card)}
+      data-mark={mark}
+      aria-label={
+        cardName(card) +
+        (mark === "main"
+          ? ", combinazione vincente"
+          : mark
+            ? ", kicker vincente"
+            : "")
+      }
     >
       <svg
         viewBox="0 0 70 100"
@@ -66,17 +74,10 @@ function Face({ card }: { card: Card }) {
         fontFamily="Georgia,serif"
         fontWeight="bold"
       >
-        {[0, 180].map((angle) => (
-          <g key={angle} transform={`rotate(${angle} 35 50)`}>
-            <text x="11" y="18" textAnchor="middle" fontSize="17">
-              {rank}
-            </text>
-            <text x="11" y="34" textAnchor="middle" fontSize="16">
-              {suit}
-            </text>
-          </g>
-        ))}
-        <text x="35" y="64" textAnchor="middle" fontSize="40">
+        <text x="35" y="48" textAnchor="middle" fontSize="33">
+          {rank}
+        </text>
+        <text x="35" y="79" textAnchor="middle" fontSize="32">
           {suit}
         </text>
       </svg>
@@ -96,26 +97,23 @@ function Face({ card }: { card: Card }) {
   );
 }
 
-type Props =
-  { card: Card; faceDown?: boolean } | { faceDown: true; card?: never };
+export type CardMark = "main" | "kicker" | undefined;
+type FaceProps = {
+  card: Card;
+  faceDown?: false;
+  mark?: CardMark;
+};
+type Props = FaceProps | { faceDown: true; card?: never };
 
 /** Backs render without constructing a face URL or exposing a rank in the DOM. */
 export const PlayingCard = memo(function PlayingCard(props: Props) {
   if (props.faceDown)
     return (
-      <span className="playing-card back" role="img" aria-label="Carta coperta">
-        <svg
-          viewBox="0 0 70 100"
-          aria-hidden="true"
-          fill="none"
-          stroke="white"
-          strokeWidth="2"
-        >
-          <rect x="9" y="9" width="52" height="82" rx="4" />
-          <circle cx="35" cy="50" r="16" />
-          <path d="m35 38 9 12-9 12-9-12z" />
-        </svg>
-      </span>
+      <span
+        className="playing-card back"
+        role="img"
+        aria-label="Carta coperta"
+      />
     );
-  return <Face key={cardUrl(props.card)} card={props.card} />;
+  return <Face key={cardUrl(props.card)} {...props} />;
 });

@@ -1,27 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowLeft,
-  Bot,
-  CheckCircle2,
-  Copy,
-  Crown,
-  LogOut,
-  Play,
-  Settings2,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { ArrowLeft, Bot, CheckCircle2, Copy, Crown, LogOut, Play, Settings2, Trophy, Users } from "lucide-react";
 import { lobbyConfig } from "@poker/engine";
 import { useUI } from "../store.ts";
-import {
-  Avatar,
-  Awards,
-  chips,
-  Membership,
-  playerName,
-  titles,
-  type ConnectedProps,
-} from "./common.tsx";
+import { Avatar, Awards, chips, Membership, playerName, titles, type ConnectedProps } from "./common.tsx";
 
 /** Use the accepted settings from each snapshot instead of optimistic stakes. */
 function Settings({ view, send }: ConnectedProps) {
@@ -68,34 +49,24 @@ function Settings({ view, send }: ConnectedProps) {
             <button
               className="btn mt-2 w-full"
               disabled={!setup || (!local && s.seats.length > 1)}
-              onClick={() =>
-                open(
-                  local
-                    ? { ...c, maxPlayers: size }
-                    : lobbyConfig("multiplayer", c.variant, size),
-                )
-              }
+              onClick={() => open(local ? { ...c, maxPlayers: size } : lobbyConfig("multiplayer", c.variant, size))}
             >
-              {local
-                ? `Applica ${size} posti`
-                : `Apri ${c.variant.toUpperCase()}-${size}`}
+              {local ? `Applica ${size} posti` : `Apri ${c.variant.toUpperCase()}-${size}`}
             </button>
           )}
         </div>
         <fieldset disabled={!local || !setup}>
           <legend>Stack iniziale / Buy-in</legend>
           <div className="segments">
-            {(local ? [1000, 2500, 5000, 10000] : [c.startingStack]).map(
-              (amount) => (
-                <button
-                  key={amount}
-                  aria-pressed={c.startingStack === amount}
-                  onClick={() => open({ ...c, startingStack: amount })}
-                >
-                  {chips(amount)}
-                </button>
-              ),
-            )}
+            {(local ? [1000, 2500, 5000, 10000] : [c.startingStack]).map((amount) => (
+              <button
+                key={amount}
+                aria-pressed={c.startingStack === amount}
+                onClick={() => open({ ...c, startingStack: amount })}
+              >
+                {chips(amount)}
+              </button>
+            ))}
           </div>
         </fieldset>
         <fieldset>
@@ -104,9 +75,7 @@ function Settings({ view, send }: ConnectedProps) {
             {[5, 10, 25, 50].map((amount) => (
               <button
                 key={amount}
-                aria-pressed={
-                  small === amount && (italian || big === amount * 2)
-                }
+                aria-pressed={small === amount && (italian || big === amount * 2)}
                 onClick={() =>
                   send({
                     type: "settings",
@@ -124,7 +93,7 @@ function Settings({ view, send }: ConnectedProps) {
         <fieldset>
           <legend>Timer di turno</legend>
           <div className="segments">
-            {[15, 30, 60, 120].map((value) => (
+            {[0, 15, 30, 60, 120].map((value) => (
               <button
                 key={value}
                 aria-pressed={seconds === value}
@@ -137,7 +106,7 @@ function Settings({ view, send }: ConnectedProps) {
                   })
                 }
               >
-                {value}s
+                {value === 0 ? "Illimitato" : `${value}s`}
               </button>
             ))}
           </div>
@@ -160,38 +129,17 @@ function Settings({ view, send }: ConnectedProps) {
           >
             <label>
               {italian ? "Ante" : "Buio piccolo"}
-              <input
-                type="number"
-                min={1}
-                max={999}
-                required
-                name="small"
-                defaultValue={small}
-              />
+              <input type="number" min={1} max={999} required name="small" defaultValue={small} />
             </label>
             {!italian && (
               <label>
                 Buio grande
-                <input
-                  type="number"
-                  min={2}
-                  max={1000}
-                  required
-                  name="big"
-                  defaultValue={big}
-                />
+                <input type="number" min={2} max={1000} required name="big" defaultValue={big} />
               </label>
             )}
             <label>
-              Secondi
-              <input
-                type="number"
-                name="time"
-                min={5}
-                max={120}
-                required
-                defaultValue={seconds}
-              />
+              Secondi (vuoto = illimitato)
+              <input type="number" name="time" min={5} max={120} placeholder="Illimitato" defaultValue={seconds || ""} />
             </label>
             <button className="btn self-end">Applica</button>
           </form>
@@ -200,16 +148,10 @@ function Settings({ view, send }: ConnectedProps) {
           <fieldset>
             <legend>Mazzo italiano</legend>
             <div className="segments">
-              <button
-                aria-pressed={deck === "stripped"}
-                onClick={() => chooseDeck("stripped")}
-              >
+              <button aria-pressed={deck === "stripped"} onClick={() => chooseDeck("stripped")}>
                 Ridotto
               </button>
-              <button
-                aria-pressed={deck === "full"}
-                onClick={() => chooseDeck("full")}
-              >
+              <button aria-pressed={deck === "full"} onClick={() => chooseDeck("full")}>
                 52 carte
               </button>
             </div>
@@ -227,11 +169,7 @@ function Settings({ view, send }: ConnectedProps) {
                   ["aggressive", "Aggressiva"],
                 ] as const
               ).map(([key, label]) => (
-                <button
-                  key={key}
-                  aria-pressed={policy === key}
-                  onClick={() => chooseBot(key)}
-                >
+                <button key={key} aria-pressed={policy === key} onClick={() => chooseBot(key)}>
                   {label}
                 </button>
               ))}
@@ -253,8 +191,7 @@ export function Lobby({ view, send }: ConnectedProps) {
   const deck = useUI((state) => state.deck);
   const [notice, setNotice] = useState("");
   const players = new Map(seats.map((p) => [p.seat, p]));
-  const winner =
-    view.winnerSeat === null ? undefined : players.get(view.winnerSeat);
+  const winner = view.winnerSeat === null ? undefined : players.get(view.winnerSeat);
   const showResult = !!winner;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -263,8 +200,7 @@ export function Lobby({ view, send }: ConnectedProps) {
       heading.current?.focus();
     }
   }, [showResult]);
-  const enough =
-    seats.filter((p) => p.stack && p.status !== "away").length >= 2;
+  const enough = seats.filter((p) => p.stack && p.status !== "away").length >= 2;
   const own = seats.find((p) => p.seat === viewerSeat);
   /** Clipboard access may be unavailable outside secure contexts. */
   async function invite() {
@@ -272,8 +208,7 @@ export function Lobby({ view, send }: ConnectedProps) {
       await navigator.clipboard.writeText(code);
       setNotice("Codice copiato");
     } catch (error) {
-      if (!(error instanceof DOMException || error instanceof TypeError))
-        throw error;
+      if (!(error instanceof DOMException || error instanceof TypeError)) throw error;
       setNotice(`Copia manualmente: ${code}`);
     }
   }
@@ -281,22 +216,12 @@ export function Lobby({ view, send }: ConnectedProps) {
     const won = winner.seat === viewerSeat;
     return (
       <main className="ambient grid min-h-dvh place-items-center p-4">
-        <section
-          className="glass w-full max-w-md p-6 text-center sm:p-9"
-          aria-labelledby="victory-title"
-        >
+        <section className="glass w-full max-w-md p-6 text-center sm:p-9" aria-labelledby="victory-title">
           <div className="gold-text mx-auto mb-5 grid size-20 place-items-center rounded-full border border-gold/40 bg-gold/10">
             <Trophy className="size-10!" aria-hidden="true" />
           </div>
-          <p className="caption mb-2 uppercase tracking-widest">
-            {titles[config.variant]} · Fine partita
-          </p>
-          <h1
-            id="victory-title"
-            ref={heading}
-            tabIndex={-1}
-            className="text-3xl outline-none"
-          >
+          <p className="caption mb-2 uppercase tracking-widest">{titles[config.variant]} · Fine partita</p>
+          <h1 id="victory-title" ref={heading} tabIndex={-1} className="text-3xl outline-none">
             {won ? "Hai vinto!" : `${playerName(winner, null)} ha vinto!`}
           </h1>
           <div className="my-5 flex items-center justify-center gap-3">
@@ -353,9 +278,7 @@ export function Lobby({ view, send }: ConnectedProps) {
         <div>
           <div className="row mb-4">
             <div>
-              <h1 className="text-[28px]">
-                {local ? "Tavolo CPU" : "Tavolo Multiplayer"}
-              </h1>
+              <h1 className="text-[28px]">{local ? "Tavolo CPU" : "Tavolo Multiplayer"}</h1>
               <p className="text-muted">
                 {own
                   ? local
@@ -365,32 +288,23 @@ export function Lobby({ view, send }: ConnectedProps) {
               </p>
             </div>
             <span className="caption accent">
-              {seats.length} occupati · {config.maxPlayers - seats.length}{" "}
-              liberi
+              {seats.length} occupati · {config.maxPlayers - seats.length} liberi
             </span>
           </div>
           <p className="gold-text" aria-live="polite">
             {notice}
           </p>
-          <ol
-            aria-label="Posti al tavolo"
-            className="grid gap-4 sm:grid-cols-2"
-          >
+          <ol aria-label="Posti al tavolo" className="grid gap-4 sm:grid-cols-2">
             {Array.from({ length: config.maxPlayers }, (_, i) => {
               const p = players.get(i);
               return (
-                <li
-                  key={i}
-                  className={`room-seat ${!p ? "empty" : host === i ? "host" : ""}`}
-                >
+                <li key={i} className={`room-seat ${!p ? "empty" : host === i ? "host" : ""}`}>
                   {p ? (
                     <>
                       <Avatar seat={i} />
                       <div className="min-w-0 grow">
                         <div className="flex items-center gap-1">
-                          <strong className="truncate font-display text-lg">
-                            {playerName(p, viewerSeat)}
-                          </strong>
+                          <strong className="truncate font-display text-lg">{playerName(p, viewerSeat)}</strong>
                           {host === i && (
                             <span className="gold-text flex items-center gap-1 text-xs">
                               <Crown size={14} />
@@ -439,23 +353,13 @@ export function Lobby({ view, send }: ConnectedProps) {
           <div className="flex flex-wrap items-center gap-3">
             <Membership view={view} send={send} />
             <span className="text-muted">
-              {!enough
-                ? "Minimo 2 giocatori per iniziare"
-                : host !== viewerSeat
-                  ? "In attesa dell’host"
-                  : ""}
+              {!enough ? "Minimo 2 giocatori per iniziare" : host !== viewerSeat ? "In attesa dell’host" : ""}
             </span>
             {own && viewerSeat === host && (
               <button
                 className="btn gold"
                 disabled={!enough}
-                onClick={() =>
-                  send(
-                    config.variant === "italiana"
-                      ? { type: "start", deck }
-                      : { type: "start" },
-                  )
-                }
+                onClick={() => send(config.variant === "italiana" ? { type: "start", deck } : { type: "start" })}
               >
                 <Play />
                 Inizia Partita
