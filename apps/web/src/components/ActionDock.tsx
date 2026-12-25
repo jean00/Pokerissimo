@@ -74,11 +74,13 @@ export function ActionDock({ view, send, selected, pot }: Props) {
       <footer className="dock text-center text-muted">
         {s.phase === "showdown"
           ? "Showdown"
-          : me.status === "folded"
-            ? "Hai fatto fold"
-            : me.status === "waiting"
-              ? "Giocherai dalla prossima mano"
-              : `In attesa del posto ${s.actingSeat! + 1}`}
+          : me.status === "away"
+            ? "Sei assente. Check o fold automatico, nessun cambio di carte."
+            : me.status === "folded"
+              ? "Hai fatto fold"
+              : me.status === "waiting"
+                ? "Giocherai dalla prossima mano"
+                : `In attesa del posto ${s.actingSeat! + 1}`}
       </footer>
     );
   if (confirm)
@@ -115,7 +117,7 @@ export function ActionDock({ view, send, selected, pot }: Props) {
         </button>
       </div>
       {canRaise && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="bet-controls flex flex-wrap items-center gap-3">
           <div className="flex flex-wrap gap-1">
             {(
               [
