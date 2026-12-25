@@ -89,7 +89,7 @@ export function App() {
         setView(next);
         setError("");
         if (previous?.snapshot.revision === s.revision) return;
-        if (next.deadline !== previous?.deadline && s.phase !== "waiting") {
+        if ((next.deadline !== previous?.deadline || s.actingSeat !== previous?.snapshot.actingSeat) && s.phase !== "waiting") {
           sound(s.viewerSeat !== null && s.actingSeat === s.viewerSeat);
         }
         const pot = s.pots.reduce((sum, p) => sum + p.amount, 0);
