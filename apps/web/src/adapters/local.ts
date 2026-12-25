@@ -44,12 +44,13 @@ export class LocalCpuClient implements TableClient {
     const session = this.#session!;
     const view = session.view(this.#players[0]!);
     this.#events!.update(view);
-    if (view.deadline === null) return;
     const turn = view.snapshot.actingSeat;
     const bot = turn !== null && turn !== 0;
+    const delay = bot ? 500 : view.deadline === null ? null : Math.max(0, view.deadline - Date.now());
+    if (delay === null) return;
     this.#timer = window.setTimeout(
       () => {
-        if (bot && Date.now() < view.deadline!) {
+        if (bot && (view.deadline === null || Date.now() < view.deadline)) {
           const player = this.#players[turn]!;
           const choose = this.#bots[(turn - 1) % this.#bots.length]!;
           const action = choose(session.view(player));
@@ -60,7 +61,7 @@ export class LocalCpuClient implements TableClient {
         } else session.expire();
         this.#render();
       },
-      bot ? 500 : Math.max(0, view.deadline - Date.now()),
+      delay,
     );
   }
 
